@@ -1,0 +1,137 @@
+' ==============================================================================
+' File:        DRV_KBD.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Spatial Keyboard & Input Device Driver in DreamScript (DS)
+' 
+' What this does (in 8th grader terms):
+' This is the operating system's keyboard device driver, written entirely in 
+' DreamScript! It translates raw key codes from the terminal into spatial keyboard 
+' zones (Left, Top, Bottom, Right, Center, Spacebar) and detects the secret 
+' Triple-Space gesture (tapping spacebar 3 times rapidly) to open the System Menu!
+' ==============================================================================
+
+' High-Level Spatial Actions
+Dim ACTION_NONE, ACTION_UP, ACTION_DOWN, ACTION_LEFT, ACTION_RIGHT, ACTION_ACTIVATE, ACTION_SYS_MENU, ACTION_QUIT
+ACTION_NONE     = 0
+ACTION_UP       = 1
+ACTION_DOWN     = 2
+ACTION_LEFT     = 3
+ACTION_RIGHT    = 4
+ACTION_ACTIVATE = 5
+ACTION_SYS_MENU = 6
+ACTION_QUIT     = 7
+
+' Spatial Quadrant Zones
+Dim ZONE_UNKNOWN, ZONE_LEFT, ZONE_TOP, ZONE_BOTTOM, ZONE_RIGHT, ZONE_CENTER, ZONE_SPACE
+ZONE_UNKNOWN = 0
+ZONE_LEFT    = 1
+ZONE_TOP     = 2
+ZONE_BOTTOM  = 3
+ZONE_RIGHT   = 4
+ZONE_CENTER  = 5
+ZONE_SPACE   = 6
+
+' Cadence Tracker State
+Dim KBD_SpaceCount, KBD_LastSpaceTime, KBD_LastKey, KBD_LastZone
+
+Sub KBD_Init()
+    KBD_SpaceCount = 0
+    KBD_LastSpaceTime = 0
+    KBD_LastKey = 0
+    KBD_LastZone = ZONE_UNKNOWN
+    Menu.SetStatus "DreamScript Spatial Keyboard Driver (DRV_KBD.DS) initialized."
+End Sub
+
+' Translates a single character/key into its geometric quadrant zone
+Function KBD_GetZone(rawKey)
+    Dim ch
+    ch = UCase(Chr(rawKey))
+    
+    ' Spacebar
+    If rawKey = 32 Then
+        KBD_GetZone = ZONE_SPACE
+        Exit Function
+    End If
+    
+    ' Left Quadrant Zone (Back / Cancel / Category Tab Switch)
+    If InStr("QWASZX123", ch) > 0 Or rawKey = 27 Or rawKey = 9 Then
+        KBD_GetZone = ZONE_LEFT
+        Exit Function
+    End If
+    
+    ' Top Middle Quadrant Zone (Move Up)
+    If InStr("ERTYUI4567", ch) > 0 Or rawKey = 1000 Then ' 1000 = Up Arrow
+        KBD_GetZone = ZONE_TOP
+        Exit Function
+    End If
+    
+    ' Bottom Middle Quadrant Zone (Move Down)
+    If InStr("CVBN", ch) > 0 Or rawKey = 1001 Then ' 1001 = Down Arrow
+        KBD_GetZone = ZONE_BOTTOM
+        Exit Function
+    End If
+    
+    ' Center Quadrant Zone (Activate / Execute)
+    If InStr("DFGHJ", ch) > 0 Or rawKey = 13 Or rawKey = 10 Then
+        KBD_GetZone = ZONE_CENTER
+        Exit Function
+    End If
+    
+    ' Right Quadrant Zone (Select / Open highlighted item)
+    If InStr("OPKL;':[]\M,./", ch) > 0 Or rawKey = 1003 Then ' 1003 = Right Arrow
+        KBD_GetZone = ZONE_RIGHT
+        Exit Function
+    End If
+    
+    KBD_GetZone = ZONE_UNKNOWN
+End Function
+
+' Processes raw key code and returns the high-level Spatial Action
+Function KBD_ProcessKey(rawKey)
+    KBD_LastKey = rawKey
+    Dim z, nowMs, diffMs
+    z = KBD_GetZone(rawKey)
+    KBD_LastZone = z
+    
+    ' Handle Spacebar & Triple-Space gesture
+    If z = ZONE_SPACE Then
+        nowMs = HAL.Millis()
+        diffMs = nowMs - KBD_LastSpaceTime
+        If diffMs > 850 Then
+            KBD_SpaceCount = 1
+        Else
+            KBD_SpaceCount = KBD_SpaceCount + 1
+        End If
+        KBD_LastSpaceTime = nowMs
+        
+        If KBD_SpaceCount >= 3 Then
+            KBD_SpaceCount = 0
+            KBD_ProcessKey = ACTION_SYS_MENU
+            Exit Function
+        End If
+        
+        KBD_ProcessKey = ACTION_ACTIVATE
+        Exit Function
+    Else
+        ' Reset space streak on any non-space key
+        KBD_SpaceCount = 0
+    End If
+    
+    ' Map zones to OS actions
+    Select Case z
+        Case ZONE_TOP:
+            KBD_ProcessKey = ACTION_UP
+        Case ZONE_BOTTOM:
+            KBD_ProcessKey = ACTION_DOWN
+        Case ZONE_LEFT:
+            KBD_ProcessKey = ACTION_LEFT
+        Case ZONE_RIGHT:
+            KBD_ProcessKey = ACTION_RIGHT
+        Case ZONE_CENTER:
+            KBD_ProcessKey = ACTION_ACTIVATE
+        Case Else:
+            KBD_ProcessKey = ACTION_NONE
+    End Select
+End Function
+
+KBD_Init

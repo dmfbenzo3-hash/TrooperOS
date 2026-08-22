@@ -1,0 +1,43 @@
+' ==============================================================================
+' File:        TROOPER.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Trooper the Cat - Feline Oracle & AI Companion in DreamScript
+' 
+' What this does (in 8th grader terms):
+' Trooper the Cat is the resident AI Oracle of TrooperOS! Whenever you ask him
+' a question, he consults his whiskers and delivers witty feline wisdom!
+' ==============================================================================
+
+Sub Main()
+    Dim r, ans, msg
+    r = (System.Pid + Screen.Cols + Screen.Rows) Mod 8
+    
+    If r = 0 Then
+        ans = "Outlook is purr-fectly positive! Purrrrr."
+    End If
+    If r = 1 Then
+        ans = "My cat-tuition says: Definitely YES! Now bring treats."
+    End If
+    If r = 2 Then
+        ans = "Cannot predict now, busy napping in the warm sun... Zzz."
+    End If
+    If r = 3 Then
+        ans = "All signs point to MEOW! 100% feline guarantee."
+    End If
+    If r = 4 Then
+        ans = "Error 404: Mouse caught and eaten. Try again later!"
+    End If
+    If r = 5 Then
+        ans = "As I see it, yes... now scratch behind my ears!"
+    End If
+    If r = 6 Then
+        ans = "Signs say YES, provided you bring salmon treats!"
+    End If
+    If r = 7 Then
+        ans = "Concentrate and ask again after my 3 PM grooming session."
+    End If
+
+    msg = "      /\_/\     TROOPER THE CAT SAYS:" & dsCrLf & "     ( o.o )    ---------------------" & dsCrLf & "      > ^ <     """ & ans & """" & dsCrLf & dsCrLf & "[Click Space or Enter to return to Desktop]"
+    Dialog.Show "TROOPER THE CAT (AI ORACLE)", msg
+    Menu.SetStatus "Trooper says: """ & ans & """"
+End Sub

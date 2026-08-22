@@ -1,0 +1,19 @@
+' ==============================================================================
+' File:        LYNX.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Lynx-like Terminal HTML / Online Help Viewer in DreamScript
+' 
+' What this does (in 8th grader terms):
+' Lynx is a famous text-mode web browser! This application loads HTML help
+' documents, strips unwanted tags, highlights titles and links, and formats
+' everything cleanly on your terminal screen!
+' ==============================================================================
+
+Sub Main()
+    Dim target, title
+    target = "MANUAL.HTM"
+    title = "LYNX HTML VIEWER: MANUAL.HTM"
+
+    HTML.View target, title
+    Menu.SetStatus "Lynx HTML Viewer: Loaded " & target & " [Scroll with Up/Down | Space to close]"
+End Sub

@@ -1,0 +1,209 @@
+' ==============================================================================
+' File:        OS.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Operating System Bootstrap & Master Shell in DreamScript (DS)
+' ==============================================================================
+
+Sub Main()
+    Print "TrooperOS Spatial POSIX Environment Booting..."
+    
+    ' Load all subsystem drivers from ROM-FS
+    Script.Run "DRV_MOUSE.DS"
+    Script.Run "DRV_KBD.DS"
+    Script.Run "DRV_GFX.DS"
+    Script.Run "DRV_FS.DS"
+    Script.Run "SYS_UI.DS"
+    
+    Menu.Clear
+    
+    ' Files Menu Category
+    Menu.AddCategory "FILES"
+    Menu.AddItem "Browse Workspace", "Interactive highlighted file explorer", "App_BrowseFiles"
+    Menu.AddItem "DreamScript Studio (IDE)", "Full-blown script editor with F5 run", "App_DreamStudio"
+    Menu.AddItem "View File Content", "Open and inspect text/data file", "App_CatFile"
+    Menu.AddItem "Text Editor (EDIT.DS)", "Interactive spatial text editor", "App_EditFile"
+    Menu.AddItem "New Scratch Document", "Create a new text document in workspace", "App_NewScratch"
+    Menu.AddItem "Extract ROM Scripts to Disk", "Extract all built-in .DS system scripts to local folder", "App_ExtractRom"
+    
+    ' System Menu Category
+    Menu.AddCategory "SYSTEM"
+    Menu.AddItem "Hidden Windows Task List (G/H)", "View and restore hidden windows and panels", "App_HiddenTasks"
+    Menu.AddItem "Virtual Desktop Canvas Size", "Expand desktop dimensions up to host RAM capacity", "App_Resolution"
+    Menu.AddItem "POSIX Host & Kernel Info", "Inspect uname, architecture, POSIX version", "App_SysInfo"
+    Menu.AddItem "Terminal Dimensions", "Display current rows, cols, and raw mode state", "App_TermSize"
+    Menu.AddItem "Environment Variables", "View PATH, SHELL, TERM configurations", "App_EnvVars"
+    Menu.AddItem "Memory & VFS Statistics", "Inspect ROM-FS and heap memory allocations", "App_VfsStats"
+
+    ' Tools Menu Category
+    Menu.AddCategory "TOOLS"
+    Menu.AddItem "Hidden Windows Task List (G/H)", "View and restore disappeared desktop windows", "App_HiddenTasks"
+    Menu.AddItem "DreamScript Code Studio (IDE)", "Interactive IDE with live editing, syntax, and F5 run", "App_DreamStudio"
+    Menu.AddItem "Ask Trooper the Cat (AI)", "Feline AI Oracle & 8-Ball Companion", "App_AskTrooper"
+    Menu.AddItem "Toggle Spatial Keymap", "Show/Hide geometric keyboard zone overlay", "App_ToggleKeymap"
+    Menu.AddItem "Process Inspector", "Inspect PID, PPID, and user credentials", "App_ProcInfo"
+    Menu.AddItem "Spatial Calibration", "Interactive keyboard quadrant sensitivity test", "App_Calibrate"
+
+    ' Help Menu Category
+    Menu.AddCategory "HELP"
+    Menu.AddItem "Online HTML Manual (Lynx)", "Browse HTML documentation and reference guide", "App_LynxManual"
+    Menu.AddItem "Spatial Navigation Guide", "Learn how keyboard zones control navigation", "App_HelpGuide"
+    Menu.AddItem "Triple-Tap Gesture", "Press any key 3 times for System Menu", "App_HelpGesture"
+    Menu.AddItem "About TrooperOS", "Dedicated to mobile & terminal spatial accessibility", "App_About"
+
+    ' Global System Menu (3x Tap)
+    Menu.SetSystemMenuTitle "GLOBAL SYSTEM MENU (3x TAP)"
+    Menu.AddSystemItem "[H] Hidden Windows Task List", "Restore disappeared windows and panels", "App_HiddenTasks"
+    Menu.AddSystemItem "[V] Virtual Desktop Canvas Size", "Expand desktop size (Extreme host RAM limits)", "App_Resolution"
+    Menu.AddSystemItem "[D] DreamScript Studio (IDE)", "Interactive development studio", "App_DreamStudio"
+    Menu.AddSystemItem "[!] Quick Task Manager", "View and manage active environment tasks", "Sys_Tasks"
+    Menu.AddSystemItem "[L] Lynx HTML Viewer", "Read offline/online HTML documentation", "App_LynxManual"
+    Menu.AddSystemItem "[T] Ask Trooper the Cat (AI)", "Feline AI Oracle Companion", "App_AskTrooper"
+    Menu.AddSystemItem "[i] System Metrics & Hardware", "CPU architecture, memory status", "Sys_Metrics"
+    Menu.AddSystemItem "[E] Extract ROM Scripts to Disk", "Dump all embedded OS scripts to local folder", "App_ExtractRom"
+    Menu.AddSystemItem "[K] Spatial Keymap Profile", "Calibrate keyboard zones for custom layout", "Sys_Keymap"
+    Menu.AddSystemItem "[C] Clear / Refresh Screen", "Force full ANSI screen redraw and reset", "Sys_Clear"
+    Menu.AddSystemItem "[X] Exit Operating Environment", "Restore terminal and return to host shell", "Sys_Exit"
+
+    Menu.SetStatus "TrooperOS Ready. Virtual Mouse active | [G/H]: Hidden Tasks | [X]: Hide Window | 1x Space=Click"
+End Sub
+
+Sub App_DreamStudio()
+    Script.Run "IDE.DS"
+End Sub
+
+Sub App_LynxManual()
+    Script.Run "LYNX.DS"
+End Sub
+
+Sub App_BrowseFiles()
+    Script.Run "EXPLORER.DS"
+End Sub
+
+Sub App_CatFile()
+    Script.Run "CAT.DS"
+End Sub
+
+Sub App_EditFile()
+    Script.Run "EDIT.DS"
+End Sub
+
+Sub App_NewScratch()
+    File.Write "SCRATCH.TXT", "TrooperOS Scratchpad document created at " & System.Time
+    Dialog.Show "SCRATCHPAD CREATED", "File [SCRATCH.TXT] created in local workspace directory." & dsCrLf & "Timestamp: " & System.Time
+    Menu.SetStatus "Created SCRATCH.TXT in local workspace."
+End Sub
+
+Sub App_ExtractRom()
+    Dim count, msg
+    count = VFS.ExtractAll
+    msg = "=== ROM SCRIPTS EXTRACTED ===" & dsCrLf & dsCrLf & "Successfully extracted " & count & " embedded system scripts to your local workspace directory!" & dsCrLf & dsCrLf & "You can now inspect, customize, and edit all .DS files directly in your folder."
+    Dialog.Show "ROM EXTRACTION COMPLETE", msg
+    Menu.SetStatus "Extracted " & count & " ROM system scripts to local workspace."
+End Sub
+
+Sub App_HiddenTasks()
+    Screen.ShowHiddenTasks
+End Sub
+
+Sub App_Resolution()
+    Screen.ShowResolutionDialog
+End Sub
+
+Sub App_SysInfo()
+    Script.Run "SYSINFO.DS"
+End Sub
+
+Sub App_TermSize()
+    Dim cols, rows, msg
+    cols = Screen.Cols
+    rows = Screen.Rows
+    msg = "=== TERMINAL DIMENSIONS ===" & dsCrLf & dsCrLf & "Width:  " & cols & " columns" & dsCrLf & "Height: " & rows & " rows" & dsCrLf & "Mode:   Strict POSIX Non-Canonical Raw Mode (termios)" & dsCrLf & "Buffer: Double-Buffered In-Memory Canvas"
+    Dialog.Show "TERMINAL DIAGNOSTICS", msg
+    Menu.SetStatus "Terminal: " & cols & "x" & rows & " chars (Strict POSIX raw termios)"
+End Sub
+
+Sub App_EnvVars()
+    Dim term, shell, msg
+    term = System.GetEnv("TERM")
+    shell = System.GetEnv("SHELL")
+    msg = "=== ENVIRONMENT CONFIGURATION ===" & dsCrLf & dsCrLf & "TERM:  " & term & dsCrLf & "SHELL: " & shell & dsCrLf & "TIME:  " & System.Time
+    Dialog.Show "ENVIRONMENT VARIABLES", msg
+    Menu.SetStatus "TERM=" & term & " SHELL=" & shell
+End Sub
+
+Sub App_VfsStats()
+    Dim romCount, hostCount, msg
+    romCount = VFS.RomCount
+    hostCount = VFS.HostCount
+    msg = "=== VFS STORAGE METRICS ===" & dsCrLf & dsCrLf & "Embedded ROM-FS Payloads: " & romCount & " system scripts" & dsCrLf & "Host Filesystem Overlays: " & hostCount & " workspace files" & dsCrLf & "Access: Transparent Read/Write Fallback"
+    Dialog.Show "VFS STORAGE STATISTICS", msg
+    Menu.SetStatus "VFS Storage: " & romCount & " ROM system files, " & hostCount & " Host files"
+End Sub
+
+Sub App_AskTrooper()
+    Script.Run "TROOPER.DS"
+End Sub
+
+Sub App_ToggleKeymap()
+    Screen.ToggleKeyboardOverlay
+    Menu.SetStatus "Toggled Spatial Keyboard Overlay."
+End Sub
+
+Sub App_ProcInfo()
+    Dim pid, ppid, msg
+    pid = System.Pid
+    ppid = System.PPid
+    msg = "=== POSIX PROCESS INSPECTOR ===" & dsCrLf & dsCrLf & "Current Process PID: " & pid & dsCrLf & "Parent Process PPID: " & ppid & dsCrLf & "Process State: Active Foreground Execution"
+    Dialog.Show "PROCESS INSPECTOR", msg
+    Menu.SetStatus "Process: PID=" & pid & " PPID=" & ppid
+End Sub
+
+Sub App_Calibrate()
+    Dim msg
+    msg = "=== SPATIAL CALIBRATION ===" & dsCrLf & dsCrLf & "Virtual Mouse Controls:" & dsCrLf & "  [W/E/R/T/Y/U/I] -> Move Mouse North" & dsCrLf & "  [Z/X/C/V/B/N/M] -> Move Mouse South" & dsCrLf & "  [Q/A/S/Tab]     -> Move Mouse West" & dsCrLf & "  [O/P/K/L/Enter] -> Move Mouse East" & dsCrLf & "  [RAPID 2x TAP]  -> Virtual Mouse Click!" & dsCrLf & "  [RAPID 3x TAP]  -> Global System Menu!"
+    Dialog.Show "SPATIAL CALIBRATION", msg
+    Menu.SetStatus "Spatial Virtual Mouse Calibration active."
+End Sub
+
+Sub App_HelpGuide()
+    Script.Run "HELP.DS"
+End Sub
+
+Sub App_HelpGesture()
+    Dim msg
+    msg = "=== MULTI-TAP GESTURE GUIDE ===" & dsCrLf & dsCrLf & "How to use:" & dsCrLf & "  1. Tap any key ONCE to glide the Virtual Mouse cursor." & dsCrLf & "  2. Tap any key TWICE rapidly (within 400ms) to CLICK!" & dsCrLf & "  3. Tap any key THREE TIMES rapidly to summon the System Menu!"
+    Dialog.Show "MULTI-TAP GESTURE GUIDE", msg
+    Menu.SetStatus "Gesture: 2x Tap=Click | 3x Tap=Global System Menu."
+End Sub
+
+Sub App_About()
+    Dim msg
+    msg = "=== TROOPEROS / TrooperOS ENVIRONMENT ===" & dsCrLf & dsCrLf & "Dedicated to Trooper the Cat!" & dsCrLf & "Architecture: Strict POSIX C++ & DreamScript (DS) Core" & dsCrLf & "Features: Keyboard-Driven Virtual Mouse & Multi-Tap Gestures"
+    Dialog.Show "ABOUT TROOPEROS", msg
+    Menu.SetStatus "TrooperOS v0.1 - POSIX C++ & DreamScript (DS) Spatial Environment"
+End Sub
+
+Sub Sys_Tasks()
+    Dim msg
+    msg = "=== SYSTEM TASK MANAGER ===" & dsCrLf & dsCrLf & "Active Tasks:" & dsCrLf & "  [PID " & System.Pid & "] TrooperOS Spatial Core (OS.DS) - RUNNING" & dsCrLf & "  Background Jobs: 0 active"
+    Dialog.Show "TASK MANAGER", msg
+    Menu.SetStatus "Task Manager: 1 Foreground Script (OS.DS), 0 Background Jobs"
+End Sub
+
+Sub Sys_Metrics()
+    Script.Run "SYSINFO.DS"
+End Sub
+
+Sub Sys_Keymap()
+    Screen.ToggleKeyboardOverlay
+    Menu.SetStatus "Spatial Keyboard overlay activated from System Menu."
+End Sub
+
+Sub Sys_Clear()
+    Screen.Clear
+    Menu.SetStatus "Screen refreshed."
+End Sub
+
+Sub Sys_Exit()
+    System.Exit
+End Sub

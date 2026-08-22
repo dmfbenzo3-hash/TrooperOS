@@ -1,0 +1,32 @@
+' ==============================================================================
+' File:        HELLO.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: DreamScript (DS Dialect) Sample Demonstration
+' ==============================================================================
+
+Sub ShowGreeting(name)
+    Dim greeting
+    greeting = "Hello, " & name & "! Welcome to TrooperOS."
+    Print greeting
+End Sub
+
+Sub Main()
+    Print "=================================================="
+    Print "  DreamScript (DS Dialect) Demonstration Script   "
+    Print "=================================================="
+    
+    ShowGreeting "Developer"
+    
+    Print "Calculating dynamic loop..."
+    Dim i, total
+    total = 0
+    For i = 1 To 5
+        total = total + (i * 10)
+        Print "  Step " & i & ": Current sum = " & total
+    Next i
+    
+    Print "Final computed total: " & total
+    Print "Trooper the Cat says hello from DreamScript!"
+End Sub
+
+Main

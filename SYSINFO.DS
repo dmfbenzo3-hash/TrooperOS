@@ -1,0 +1,19 @@
+' ==============================================================================
+' File:        SYSINFO.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Hardware Diagnostics & System Architecture Inspector in DreamScript (DS)
+' ==============================================================================
+
+Sub Main()
+    Dim host, arch, kernel, cols, rows, pid, msg
+    host = System.HostName
+    arch = System.Arch
+    kernel = System.KernelVersion
+    cols = Screen.Cols
+    rows = Screen.Rows
+    pid = System.Pid
+
+    msg = "=== HOST HARDWARE & KERNEL METRICS ===" & dsCrLf & dsCrLf & "Host Node:     " & host & dsCrLf & "Architecture:  " & arch & dsCrLf & "POSIX Kernel:  " & kernel & dsCrLf & "Terminal Size: " & cols & "x" & rows & " character matrix" & dsCrLf & "Process ID:    " & pid & dsCrLf & "System Time:   " & System.Time
+    Dialog.Show "SYSTEM METRICS & HARDWARE", msg
+    Menu.SetStatus "Inspected hardware metrics for host: " & host
+End Sub

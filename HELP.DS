@@ -1,0 +1,12 @@
+' ==============================================================================
+' File:        HELP.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Spatial Virtual Mouse & Multi-Tap Gesture Documentation
+' ==============================================================================
+
+Sub Main()
+    Dim msg
+    msg = "=== TROOPEROS SPATIAL VIRTUAL MOUSE GUIDE ===" & dsCrLf & dsCrLf & "Virtual Mouse Navigation:" & dsCrLf & "  [W/E/R/T/Y] -> Glide Pointer NORTH" & dsCrLf & "  [Z/X/C/V/B] -> Glide Pointer SOUTH" & dsCrLf & "  [Q/A/S/Tab] -> Glide Pointer WEST" & dsCrLf & "  [O/P/K/L/;] -> Glide Pointer EAST" & dsCrLf & dsCrLf & "Multi-Tap Gestures:" & dsCrLf & "  - Tap ANY key TWICE rapidly  -> Virtual Mouse Click!" & dsCrLf & "  - Tap ANY key 3 TIMES rapidly -> Global System Menu!"
+    Dialog.Show "SPATIAL VIRTUAL MOUSE GUIDE", msg
+    Menu.SetStatus "Displaying Spatial Virtual Mouse Guide."
+End Sub

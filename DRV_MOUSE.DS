@@ -1,0 +1,178 @@
+' ==============================================================================
+' File:        DRV_MOUSE.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Keyboard-Driven Spatial Virtual Mouse & Multi-Tap Driver
+' 
+' What this does (in 8th grader terms):
+' This driver turns your keyboard into a free-floating Virtual Mouse!
+' 1. Movement: Keys on your keyboard glide the mouse cursor across the screen.
+' 2. Double-Tap Click: Press ANY key twice rapidly (within 400ms) to click!
+' 3. Triple-Tap Menu: Press ANY key three times rapidly to open the System Menu!
+' ==============================================================================
+
+' Virtual Mouse Coordinates
+Dim Mouse_X, Mouse_Y, Mouse_Visible
+Mouse_X = 20
+Mouse_Y = 8
+Mouse_Visible = True
+
+' Multi-Tap Cadence Engine State
+Dim Mouse_TapCount, Mouse_LastTapTime, Mouse_LastKey, Mouse_StreakVisual
+
+' Actions emitted by the Virtual Mouse
+Dim MOUSE_ACT_NONE, MOUSE_ACT_MOVE, MOUSE_ACT_CLICK, MOUSE_ACT_SYSMENU
+MOUSE_ACT_NONE    = 0
+MOUSE_ACT_MOVE    = 1
+MOUSE_ACT_CLICK   = 2
+MOUSE_ACT_SYSMENU = 3
+
+Sub Mouse_Init()
+    Mouse_X = 25
+    Mouse_Y = 10
+    Mouse_Visible = True
+    Mouse_TapCount = 0
+    Mouse_LastTapTime = 0
+    Mouse_LastKey = 0
+    Mouse_StreakVisual = "[ - - ]"
+    Menu.SetStatus "DreamScript Virtual Mouse Driver (DRV_MOUSE.DS) active. 2x Tap=Click | 3x Tap=Menu"
+End Sub
+
+' Moves the virtual cursor within screen boundaries
+Sub Mouse_Move(dx, dy)
+    Dim cols, rows
+    cols = Screen.Cols
+    rows = Screen.Rows
+    If cols < 10 Then cols = 80
+    If rows < 5 Then rows = 24
+
+    Mouse_X = Mouse_X + dx
+    Mouse_Y = Mouse_Y + dy
+
+    ' Clamp to screen bounds
+    If Mouse_X < 0 Then Mouse_X = 0
+    If Mouse_X >= cols Then Mouse_X = cols - 1
+    If Mouse_Y < 1 Then Mouse_Y = 1
+    If Mouse_Y >= rows - 2 Then Mouse_Y = rows - 2
+    
+    ' Update C++ HAL mouse coordinates for rendering overlay
+    Mouse.SetPos Mouse_X, Mouse_Y
+End Sub
+
+' Calculates the (dx, dy) movement vector from any key on the keyboard
+Function Mouse_GetVector(rawKey, ByRef outDx, ByRef outDy)
+    Dim ch
+    ch = UCase(Chr(rawKey))
+    outDx = 0
+    outDy = 0
+
+    ' Arrow Keys (from terminal enum)
+    If rawKey = 1001 Then ' Up Arrow
+        outDy = -1
+        Mouse_GetVector = True
+        Exit Function
+    ElseIf rawKey = 1002 Then ' Down Arrow
+        outDy = 1
+        Mouse_GetVector = True
+        Exit Function
+    ElseIf rawKey = 1003 Then ' Left Arrow
+        outDx = -2
+        Mouse_GetVector = True
+        Exit Function
+    ElseIf rawKey = 1004 Then ' Right Arrow
+        outDx = 2
+        Mouse_GetVector = True
+        Exit Function
+    End If
+
+    ' Top Keys -> North (Move Up)
+    If InStr("ERTYUI4567W", ch) > 0 Then
+        outDy = -1
+        If InStr("7UIO", ch) > 0 Then outDx = 1
+        If InStr("4ERW", ch) > 0 Then outDx = -1
+        Mouse_GetVector = True
+        Exit Function
+    End If
+
+    ' Bottom Keys -> South (Move Down)
+    If InStr("CVBNMZX", ch) > 0 Or rawKey = 44 Or rawKey = 46 Or rawKey = 47 Then ' , . /
+        outDy = 1
+        If InStr("BNM", ch) > 0 Or rawKey = 46 Or rawKey = 47 Then outDx = 1
+        If InStr("ZXC", ch) > 0 Then outDx = -1
+        Mouse_GetVector = True
+        Exit Function
+    End If
+
+    ' Left Keys -> West (Move Left)
+    If InStr("QAS123", ch) > 0 Or rawKey = 9 Then ' Tab
+        outDx = -2
+        Mouse_GetVector = True
+        Exit Function
+    End If
+
+    ' Right Keys -> East (Move Right)
+    If InStr("OPKL890", ch) > 0 Or rawKey = 59 Or rawKey = 39 Or rawKey = 91 Or rawKey = 93 Then ' ; ' [ ]
+        outDx = 2
+        Mouse_GetVector = True
+        Exit Function
+    End If
+
+    ' Center Keys -> Fine Click / Nudge
+    If InStr("DFGHJ", ch) > 0 Or rawKey = 13 Or rawKey = 32 Then
+        outDx = 0
+        outDy = 0
+        Mouse_GetVector = True
+        Exit Function
+    End If
+
+    Mouse_GetVector = False
+End Function
+
+' Processes a raw key stroke, tracks tap cadence, moves cursor, or clicks
+Function Mouse_ProcessKey(rawKey)
+    Dim nowMs, diffMs, dx, dy, hasVec
+    nowMs = HAL.Millis()
+    diffMs = nowMs - Mouse_LastTapTime
+
+    ' Multi-Tap Cadence Tracker (400ms threshold for rapid double/triple taps)
+    If diffMs <= 420 And diffMs > 0 Then
+        Mouse_TapCount = Mouse_TapCount + 1
+    Else
+        Mouse_TapCount = 1
+    End If
+    Mouse_LastTapTime = nowMs
+    Mouse_LastKey = rawKey
+
+    ' Update visual cadence tracker indicator
+    If Mouse_TapCount = 1 Then
+        Mouse_StreakVisual = "[ * - - ]"
+    ElseIf Mouse_TapCount = 2 Then
+        Mouse_StreakVisual = "[ * * - ] (CLICK!)"
+    ElseIf Mouse_TapCount >= 3 Then
+        Mouse_StreakVisual = "[ * * * ] (SYSTEM MENU!)"
+    End If
+
+    ' 1. Triple-Tap Check -> Global System Menu
+    If Mouse_TapCount >= 3 Then
+        Mouse_TapCount = 0
+        Mouse_ProcessKey = MOUSE_ACT_SYSMENU
+        Exit Function
+    End If
+
+    ' 2. Double-Tap Check -> Virtual Mouse Click at (Mouse_X, Mouse_Y)
+    If Mouse_TapCount = 2 Then
+        Mouse_ProcessKey = MOUSE_ACT_CLICK
+        Exit Function
+    End If
+
+    ' 3. Single-Tap -> Move Mouse Cursor
+    hasVec = Mouse_GetVector(rawKey, dx, dy)
+    If hasVec Then
+        Mouse_Move dx, dy
+        Mouse_ProcessKey = MOUSE_ACT_MOVE
+    Else
+        Mouse_ProcessKey = MOUSE_ACT_NONE
+    End If
+End Function
+
+Mouse_Init
+

@@ -1,0 +1,64 @@
+' ==============================================================================
+' File:        DRV_GFX.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: 2D Graphic Display, Windowing & Virtual Cursor Device Driver
+' 
+' What this does (in 8th grader terms):
+' This is the official graphic device driver written entirely in DreamScript!
+' It draws colored windows, header bars, desktop app icons with hover lighting,
+' and overlays the glowing Virtual Mouse cursor onto the screen canvas!
+' ==============================================================================
+
+' Color Constants (ANSI escape codes)
+Dim COLOR_NORMAL, COLOR_HIGHLIGHT, COLOR_BORDER, COLOR_HEADER, COLOR_WARN, COLOR_SUCCESS, COLOR_HOVER, COLOR_CURSOR
+COLOR_NORMAL    = "\033[1;37m"     ' Bright White
+COLOR_HIGHLIGHT = "\033[1;30;43m"  ' Bold Black on Yellow Banner
+COLOR_BORDER    = "\033[1;36m"     ' Cyan
+COLOR_HEADER    = "\033[1;37;44m"  ' Bold White on Blue
+COLOR_WARN      = "\033[1;33m"     ' Yellow
+COLOR_SUCCESS   = "\033[1;32m"     ' Green
+COLOR_HOVER     = "\033[1;30;46m"  ' Bold Black on Cyan Glow (Mouse Hover)
+COLOR_CURSOR    = "\033[1;37;41m"  ' Bold White on Red Pointer (Virtual Mouse)
+
+Sub GFX_Clear()
+    Screen.Clear
+End Sub
+
+Sub GFX_Flush()
+    Screen.Flush
+End Sub
+
+Sub GFX_DrawText(row, col, text, color)
+    Screen.DrawText row, col, text, color
+End Sub
+
+Sub GFX_DrawWindow(top, left, width, height, title, color)
+    Screen.DrawBox top, left, width, height, title, color
+End Sub
+
+Sub GFX_DrawHeader(title)
+    Dim cols
+    cols = Screen.Cols
+    Screen.DrawText 0, 0, title, COLOR_HEADER, cols
+End Sub
+
+' Draws a clickable Desktop Icon with hover highlight
+Sub GFX_DrawDesktopIcon(top, left, width, label, isHovered)
+    Dim style
+    If isHovered Then
+        style = COLOR_HOVER
+        Screen.DrawText top, left, "[* " & label & " *]", style, width
+    Else
+        style = COLOR_NORMAL
+        Screen.DrawText top, left, "[  " & label & "  ]", style, width
+    End If
+End Sub
+
+' Draws the glowing Virtual Mouse pointer glyph at (x, y)
+Sub GFX_DrawCursor(x, y)
+    ' Cursor pointer glyph: '+' or '▲' or inverse block
+    Screen.DrawText y, x, "+", COLOR_CURSOR, 1
+End Sub
+
+Menu.SetStatus "DreamScript 2D Display & Virtual Mouse Driver (DRV_GFX.DS) loaded."
+

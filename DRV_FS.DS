@@ -1,0 +1,71 @@
+' ==============================================================================
+' File:        DRV_FS.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Dual-Layer Virtual File System Driver in DreamScript (DS)
+' 
+' What this does (in 8th grader terms):
+' This is the operating system's file system driver, written in DreamScript!
+' It manages reading, writing, searching, and formatting files from both the 
+' embedded ROM-FS chip and the local hard disk transparently!
+' ==============================================================================
+
+Sub FS_Init()
+    Menu.SetStatus "DreamScript Dual-Layer VFS Driver (DRV_FS.DS) mounted."
+End Sub
+
+' Returns total count of files in directory
+Function FS_Count(path)
+    FS_Count = VFS.FileCount(path)
+End Function
+
+' Returns the name of file at index
+Function FS_Name(idx, path)
+    FS_Name = VFS.GetFileName(idx, path)
+End Function
+
+' Returns the byte size of file at index
+Function FS_Size(idx, path)
+    FS_Size = VFS.GetFileSize(idx, path)
+End Function
+
+' Returns [ROM] or [HOST] badge for file at index
+Function FS_Type(idx, path)
+    FS_Type = VFS.GetFileType(idx, path)
+End Function
+
+' Formats a clean multi-line ASCII table of all files in workspace
+Function FS_FormatTable(path)
+    Dim count, i, res, name, sz, tag, line
+    count = VFS.FileCount(path)
+    res = ""
+    For i = 0 To count - 1
+        name = VFS.GetFileName(i, path)
+        sz = VFS.GetFileSize(i, path)
+        tag = VFS.GetFileType(i, path)
+        line = "  " & tag & " " & name & " (" & sz & " bytes)"
+        If i > 0 Then
+            res = res & dsCrLf & line
+        Else
+            res = line
+        End If
+    Next i
+    FS_FormatTable = res
+End Function
+
+' Reads content of a file
+Function FS_Read(filename)
+    FS_Read = File.Read(filename)
+End Function
+
+' Writes content to a file on disk
+Function FS_Write(filename, content)
+    FS_Write = File.Write(filename, content)
+End Function
+
+' Checks if file exists
+Function FS_Exists(filename)
+    FS_Exists = File.Exists(filename)
+End Function
+
+FS_Init
+

@@ -1,0 +1,23 @@
+' ==============================================================================
+' File:        IDE.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: DreamScript Interactive Code Studio & IDE Master Application
+' 
+' What this does (in 8th grader terms):
+' This is the official DreamScript IDE (Integrated Development Environment)!
+' You can write, edit, save, and test your own .DS scripts in real-time with
+' syntax line numbers, live F5 execution, and host file storage!
+' ==============================================================================
+
+Sub Main()
+    Dim target_file
+    target_file = "USERAPP.DS"
+
+    Menu.SetStatus "Launching DreamScript Code Studio: " & target_file
+    Editor.Edit target_file
+    Menu.SetStatus "Exited DreamScript Code Studio. Returned to Desktop."
+End Sub
+
+Sub Ide_OpenWorkspaceFile()
+    Dialog.ShowFileList "."
+End Sub

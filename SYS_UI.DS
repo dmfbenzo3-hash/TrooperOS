@@ -1,0 +1,67 @@
+' ==============================================================================
+' File:        SYS_UI.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Desktop Window Manager, Virtual Mouse Hit-Tester & UI Subsystem
+' 
+' What this does (in 8th grader terms):
+' This subsystem draws the spatial desktop, detects where your Virtual Mouse cursor
+' is hovering, and handles clicking on desktop icons, windows, and buttons!
+' ==============================================================================
+
+Dim UI_HoverApp
+
+Sub UI_Init()
+    UI_HoverApp = ""
+    Menu.SetStatus "DreamScript Spatial Window Manager (SYS_UI.DS) active."
+End Sub
+
+' Detects which Desktop Icon the cursor is currently hovering over
+Function UI_CheckHover(mx, my)
+    If mx >= 42 Then
+        ' Icon 1: [ Workspace Files ] at Row 13
+        If my = 13 Then
+            UI_CheckHover = "EXPLORER.DS"
+            Exit Function
+        End If
+
+        ' Icon 2: [ Hardware Metrics ] at Row 14
+        If my = 14 Then
+            UI_CheckHover = "SYSINFO.DS"
+            Exit Function
+        End If
+
+        ' Icon 3: [ Text File Editor ] at Row 15
+        If my = 15 Then
+            UI_CheckHover = "EDIT.DS"
+            Exit Function
+        End If
+
+        ' Icon 4: [ System Help Guide ] at Row 16
+        If my = 16 Then
+            UI_CheckHover = "HELP.DS"
+            Exit Function
+        End If
+
+        ' Icon 5: [ Hello Demo Script ] at Row 17
+        If my = 17 Then
+            UI_CheckHover = "HELLO.DS"
+            Exit Function
+        End If
+    End If
+
+    UI_CheckHover = ""
+End Function
+
+' Dispatches a Virtual Mouse Click at (mx, my)
+Sub UI_DispatchClick(mx, my)
+    Dim app
+    app = UI_CheckHover(mx, my)
+    If app <> "" Then
+        Menu.SetStatus "Virtual Mouse Clicked on [" & app & "]! Launching..."
+        Script.Run app
+    Else
+        Menu.SetStatus "Virtual Mouse Clicked at (" & mx & ", " & my & ") (No icon under cursor)."
+    End If
+End Sub
+
+UI_Init

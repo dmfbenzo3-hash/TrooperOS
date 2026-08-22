@@ -1,0 +1,21 @@
+' ==============================================================================
+' File:        CAT.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Dynamic File Content Inspector in DreamScript (DS)
+' ==============================================================================
+
+Sub Main()
+    Dim content, filename, msg
+    filename = TARGET_FILE
+    If filename = "" Then filename = "OS.DS"
+    
+    If File.Exists(filename) Then
+        content = File.Read(filename)
+        msg = "=== FILE CONTENT: " & filename & " ===" & dsCrLf & dsCrLf & "File size: " & Len(content) & " bytes" & dsCrLf & "Source preview:" & dsCrLf & Left(content, 400) & "..."
+        Dialog.Show "FILE VIEWER: " & filename, msg
+        Menu.SetStatus "Displaying file: " & filename
+    Else
+        Dialog.Show "FILE NOT FOUND", "Could not locate [" & filename & "] in VFS storage layers."
+        Menu.SetStatus "File [" & filename & "] not found."
+    End If
+End Sub

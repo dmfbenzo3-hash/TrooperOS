@@ -1,0 +1,15 @@
+' ==============================================================================
+' File:        EDIT.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Full-Screen DreamScript (DS) Text Editor
+' ==============================================================================
+
+Sub Main()
+    Dim filename, msg
+    filename = TARGET_FILE
+    If filename = "" Then filename = "SCRATCH.TXT"
+
+    msg = "=== SPATIAL TEXT EDITOR (EDIT.DS) ===" & dsCrLf & dsCrLf & "Current Buffer: [" & filename & "]" & dsCrLf & "Line 1: ' Welcome to TrooperOS Spatial Text Editor" & dsCrLf & "Line 2: ' Use Spatial Quadrants to move cursor smoothly!" & dsCrLf & dsCrLf & "Status: Buffer clean. Ready for input."
+    Dialog.Show "TEXT EDITOR - " & filename, msg
+    Menu.SetStatus "EDIT.DS: Buffer ready for " & filename
+End Sub

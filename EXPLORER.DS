@@ -1,0 +1,17 @@
+' ==============================================================================
+' File:        EXPLORER.DS
+' Project:     TrooperOS (Dedicated to Trooper the Cat!)
+' Description: Interactive Workspace File Explorer in DreamScript (DS)
+' 
+' What this does (in 8th grader terms):
+' This is the official file explorer app for TrooperOS! It opens an interactive 
+' window showing all files in ROM and on disk, lets you move a bright yellow 
+' selection bar up and down, and opens the highlighted file when you press Select!
+' ==============================================================================
+
+Sub Main()
+    Dialog.ShowFileList "."
+    Menu.SetStatus "Workspace Explorer: [Up/Down] Highlight | [Enter/Right] Open | [Left] Close"
+End Sub
+
+Main
